@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floating Node Map</title>
+  <style>
+    body {
+      margin: 0;
+      background: pink;
+      overflow: hidden;
+    }
+    .node {
+      position: absolute;
+      width: 120px;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .node img {
+      width: 100px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+    .node:hover {
+      transform: scale(1.05);
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+    @media (max-width: 600px) {
+      .node {
+        width: 80px;
+      }
+      .node img {
+        width: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div class="node" style="top: 100px; left: 100px;"><a href="#"><img src="images/node1.png"><p>Node 1</p></a></div>
+  <div class="node" style="top: 200px; left: 250px;"><a href="#"><img src="images/node2.png"><p>Node 2</p></a></div>
+  <div class="node" style="top: 300px; left: 150px;"><a href="#"><img src="images/node3.png"><p>Node 3</p></a></div>
+  <div class="node" style="top: 400px; left: 350px;"><a href="#"><img src="images/node4.png"><p>Node 4</p></a></div>
+  <div class="node" style="top: 150px; left: 500px;"><a href="#"><img src="images/node5.png"><p>Node 5</p></a></div>
+  <div class="node" style="top: 350px; left: 600px;"><a href="#"><img src="images/node6.png"><p>Node 6</p></a></div>
+  <div class="node" style="top: 250px; left: 700px;"><a href="#"><img src="images/node7.png"><p>Node 7</p></a></div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const nodes = document.querySelectorAll('.node');
+    const positions = [];
+
+    nodes.forEach(node => {
+      const rect = node.getBoundingClientRect();
+      positions.push({
+        el: node,
+        x: parseFloat(node.style.left),
+        y: parseFloat(node.style.top),
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5
+      });
+    });
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      positions.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width - 120) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height - 120) p.vy *= -1;
+        p.el.style.left = `${p.x}px`;
+        p.el.style.top = `${p.y}px`;
+        for (let j = i + 1; j < positions.length; j++) {
+          const p2 = positions[j];
+          ctx.beginPath();
+          ctx.moveTo(p.x + 60, p.y + 60);
+          ctx.lineTo(p2.x + 60, p2.y + 60);
+          ctx.strokeStyle = 'black';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
